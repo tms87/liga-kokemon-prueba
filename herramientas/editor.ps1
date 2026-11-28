@@ -1,9 +1,9 @@
 # Abre el Editor Kokemon (rivales, torneos, banners, competencias y subida a GitHub) sobre el repositorio de esta liga.
 #
 # El editor es parte del Rancho de Kokemones: se compila desde el codigo de la version que usa la liga (liga.json,
-# "rancho": repo y version), que se baja de GitHub la primera vez. Con -RanchoLocal se usa una copia local del
-# Rancho (para quien desarrolla un fork). Se compila en una carpeta corta de TEMP (las rutas largas rompen la
-# compilacion en Windows). Necesita el .NET SDK 9 (dotnet) y git; para cerrar issues, GitHub CLI (gh).
+# "rancho": repo y version), que se baja de GitHub la primera vez. Con -RanchoLocal (o rancho-local.txt en la raiz
+# de la liga) se usa una copia local del Rancho (para quien desarrolla un fork). Se compila en una carpeta corta de
+# TEMP (las rutas largas rompen la compilacion en Windows). Necesita el .NET SDK 9 (dotnet) y git; para cerrar issues, GitHub CLI (gh).
 param([string]$RanchoLocal = $env:RANCHO_LOCAL)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -16,7 +16,8 @@ function Salir($t) { Write-Host $t -ForegroundColor Red; Read-Host (T 'Enter par
 # ---- Codigo del editor ----
 try { $fuente = & (Join-Path $PSScriptRoot 'rancho.ps1') -RanchoLocal $RanchoLocal }
 catch { Salir (T "No se pudo bajar el codigo del Rancho $($liga.rancho.version) de $($liga.rancho.repo): $($_.Exception.Message)" "Could not download the Rancho $($liga.rancho.version) source from $($liga.rancho.repo): $($_.Exception.Message)") }
-$trabajo = if ($RanchoLocal) { Join-Path $env:TEMP 'EditorKokemon-local' } else { Join-Path $env:TEMP "EditorKokemon-$($liga.rancho.version)" }
+$local = $RanchoLocal -or (Test-Path (Join-Path $raiz 'rancho-local.txt')) # rancho-local.txt: ver rancho.ps1
+$trabajo = if ($local) { Join-Path $env:TEMP 'EditorKokemon-local' } else { Join-Path $env:TEMP "EditorKokemon-$($liga.rancho.version)" }
 
 # ---- Compilar (si falta o si el codigo es mas nuevo) ----
 $codigo = Join-Path $fuente 'herramientas\EditorKokemon'
@@ -44,8 +45,10 @@ else { try {
     $url = (git -C $raiz remote get-url origin) 2>$null
     if ($url -match 'github\.com[:/]([^/]+/[^/]+?)(\.git)?$') {
         $repo = $Matches[1]
-        $issues = @(Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/issues?labels=exportado&state=open&per_page=100" `
-                -Headers @{ 'User-Agent' = 'rancho-de-kokemones-editor'; Accept = 'application/vnd.github+json' } -TimeoutSec 20)
+        $respuesta = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/issues?labels=exportado&state=open&per_page=100" `
+                -Headers @{ 'User-Agent' = 'rancho-de-kokemones-editor'; Accept = 'application/vnd.github+json' } -TimeoutSec 20
+        # Windows PowerShell devuelve la lista como un solo objeto: pasarla por el pipeline la separa en issues.
+        $issues = @($respuesta | ForEach-Object { $_ })
         New-Item -ItemType Directory -Force $recibidos | Out-Null
         $abiertos = @()
         foreach ($i in $issues) {
