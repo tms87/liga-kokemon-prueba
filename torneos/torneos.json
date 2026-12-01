@@ -30,7 +30,7 @@
     {
       "nombre": "Rookie Cup",
       "plantilla": 64,
-      "participantes": ["peor 2", "peor 4", "peor 9"]
+      "participantes": {"peores": 10}
     },
     {
       "nombre": "Rookie Cup",
