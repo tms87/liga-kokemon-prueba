@@ -25,17 +25,17 @@
     {
       "nombre": "Rookie Cup",
       "plantilla": 64,
-      "participantes": ["peor 1", "peor 3", "peor 8"]
+      "participantes": { "peores": 10 }
     },
     {
       "nombre": "Rookie Cup",
       "plantilla": 64,
-      "participantes": {"peores": 10}
+      "participantes": { "peores": 10 }
     },
     {
       "nombre": "Rookie Cup",
       "plantilla": 64,
-      "participantes": ["peor 5", "peor 6", "peor 7"]
+      "participantes": { "peores": 10 }
     },
     {
       "nombre": "Quebracho Cup",
@@ -320,7 +320,7 @@
           162, 163, 164, 165, 166, 167
         ]
       ],
-      "participantes": ["Junomoule", "Angie", "Mocho"]
+      "participantes": ["Angie", "Mocho", "Goldito"]
     }
   ],
   "cantidades": {
